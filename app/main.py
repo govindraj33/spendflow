@@ -24,8 +24,11 @@ async def lifespan(app: FastAPI):
                 RequestCreate(title="Customer research incentives", department="Marketing", requester="Rohan Iyer", vendor="GiftKart", amount=25000, priority="Low", purpose="Participant rewards for 20 interviews"),
             ]
             for sample in samples: create_request(db, sample, actor="SpendFlow Demo")
-    finally: db.close()
-    yield
+        finally:
+        db.close()
+
+    async with mcp.session_manager.run():
+        yield
 
 app = FastAPI(title="SpendFlow", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
