@@ -42,7 +42,13 @@ app.mount("/mcp", mcp.streamable_http_app())
 def home(): return FileResponse(BASE_DIR / "static" / "index.html")
 
 @app.get("/api/health")
-def health(): return {"status": "ok", "service": "SpendFlow", "ai_inside_app": False}
+def health():
+    return {
+        "status": "ok",
+        "service": "SpendFlow",
+        "ai_inside_app": False,
+        "database": engine.dialect.name
+    }
 
 @app.get("/api/requests")
 def api_list(status: str = "All", limit: int = 100, db: Session = Depends(get_db)):
