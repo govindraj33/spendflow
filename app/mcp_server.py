@@ -2,8 +2,22 @@ from mcp.server.fastmcp import FastMCP
 from .database import SessionLocal
 from .schemas import RequestCreate, RequestUpdate
 from .services import create_request, list_requests, get_request, update_request, decide_request, summary
+from mcp.server.transport_security import TransportSecuritySettings
 
-mcp = FastMCP("SpendFlow Procurement", stateless_http=True, json_response=True)
+mcp = FastMCP(
+    "SpendFlow Procurement",
+    stateless_http=True,
+    json_response=True,
+    transport_security=TransportSecuritySettings(
+        allowed_hosts=[
+            "spendflow-ktze.onrender.com",
+            "spendflow-ktze.onrender.com:*",
+        ],
+        allowed_origins=[
+            "https://spendflow-ktze.onrender.com",
+        ],
+    ),
+)
 
 @mcp.tool()
 def create_purchase_request(title: str, amount: float, department: str = "General", vendor: str = "Not specified", requester: str = "Claude user", currency: str = "INR", priority: str = "Medium", purpose: str = "") -> dict:

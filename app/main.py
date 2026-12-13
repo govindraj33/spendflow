@@ -1,4 +1,3 @@
-from mcp.server.transport_security import TransportSecuritySettings
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException
@@ -37,21 +36,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="SpendFlow", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-
-app.mount(
-    "/mcp",
-    mcp.streamable_http_app(
-        transport_security=TransportSecuritySettings(
-            allowed_hosts=[
-                "spendflow-ktze.onrender.com",
-                "spendflow-ktze.onrender.com:*",
-            ],
-            allowed_origins=[
-                "https://spendflow-ktze.onrender.com",
-            ],
-        )
-    ),
-)
+app.mount("/mcp", mcp.streamable_http_app())
 
 @app.get("/")
 def home(): return FileResponse(BASE_DIR / "static" / "index.html")
