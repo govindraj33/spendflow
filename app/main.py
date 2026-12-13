@@ -11,9 +11,11 @@ from .mcp_server import mcp
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
+
     # Seed demo records only when the database is empty.
     db = SessionLocal()
     try:
@@ -23,12 +25,14 @@ async def lifespan(app: FastAPI):
                 RequestCreate(title="Annual design software renewal", department="Design", requester="Mira Shah", vendor="Figma", amount=96000, priority="Medium", purpose="Annual team collaboration plan"),
                 RequestCreate(title="Customer research incentives", department="Marketing", requester="Rohan Iyer", vendor="GiftKart", amount=25000, priority="Low", purpose="Participant rewards for 20 interviews"),
             ]
-            for sample in samples: create_request(db, sample, actor="SpendFlow Demo")
-        finally:
+            for sample in samples:
+                create_request(db, sample, actor="SpendFlow Demo")
+    finally:
         db.close()
 
     async with mcp.session_manager.run():
         yield
+
 
 app = FastAPI(title="SpendFlow", version="1.0.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
